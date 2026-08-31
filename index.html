@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<!--
+	NOTES:
+	1. All tokens are represented by '$' sign in the template.
+	2. You can write your code only wherever mentioned.
+	3. All occurrences of existing tokens will be replaced by their appropriate values.
+	4. Blank lines will be removed automatically.
+	5. Remove unnecessary comments before creating your template.
+-->
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="authoring-tool" content="Adobe_Animate_CC">
+<title>Project3</title>
+<!-- write your code here -->
+<script src="https://code.createjs.com/1.0.0/createjs.min.js"></script>
+<script src="Project3.js"></script>
+<script>
+var canvas, stage, exportRoot, anim_container, dom_overlay_container, fnStartAnimation;
+function init() {
+	canvas = document.getElementById("canvas");
+	anim_container = document.getElementById("animation_container");
+	dom_overlay_container = document.getElementById("dom_overlay_container");
+	var comp=AdobeAn.getComposition("6DBB36AF58DB9B458CA35B9CB096064C");
+	var lib=comp.getLibrary();
+	var loader = new createjs.LoadQueue(false);
+	loader.addEventListener("fileload", function(evt){handleFileLoad(evt,comp)});
+	loader.addEventListener("complete", function(evt){handleComplete(evt,comp)});
+	var lib=comp.getLibrary();
+	loader.loadManifest(lib.properties.manifest);
+}
+function handleFileLoad(evt, comp) {
+	var images=comp.getImages();	
+	if (evt && (evt.item.type == "image")) { images[evt.item.id] = evt.result; }	
+}
+function handleComplete(evt,comp) {
+	//This function is always called, irrespective of the content. You can use the variable "stage" after it is created in token create_stage.
+	var lib=comp.getLibrary();
+	var ss=comp.getSpriteSheet();
+	var queue = evt.target;
+	var ssMetadata = lib.ssMetadata;
+	for(i=0; i<ssMetadata.length; i++) {
+		ss[ssMetadata[i].name] = new createjs.SpriteSheet( {"images": [queue.getResult(ssMetadata[i].name)], "frames": ssMetadata[i].frames} )
+	}
+	exportRoot = new lib.Project3();
+	stage = new lib.Stage(canvas);	
+	//Registers the "tick" event listener.
+	fnStartAnimation = function() {
+		stage.addChild(exportRoot);
+		createjs.Ticker.framerate = lib.properties.fps;
+		createjs.Ticker.addEventListener("tick", stage);
+	}	    
+	//Code to support hidpi screens and responsive scaling.
+	AdobeAn.makeResponsive(false,'both',false,1,[canvas,anim_container,dom_overlay_container]);	
+	AdobeAn.compositionLoaded(lib.properties.id);
+	fnStartAnimation();
+}
+</script>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #000;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  #animation_container {
+    position: absolute !important;
+    top: 0 !important;
+    left: 50% !important;
+    transform: translateX(-50%);
+  }
+</style>
+</head>
+<body onload="init();" style="margin:0px;">
+	<div id="animation_container" style="background-color:rgba(255, 255, 255, 1.00); width:900px; height:1200px">
+		<canvas id="canvas" width="900" height="1200" style="position: absolute; display: block; background-color:rgba(255, 255, 255, 1.00);"></canvas>
+		<div id="dom_overlay_container" style="pointer-events:none; overflow:hidden; width:900px; height:1200px; position: absolute; left: 0px; top: 0px; display: block;">
+		</div>
+	</div>
+<script>
+window.addEventListener("load", function () {
+    var waitForRoot = setInterval(function () {
+        if (typeof exportRoot !== "undefined" && exportRoot.coverStart) {
+            clearInterval(waitForRoot);
+            setupScroll();
+        }
+    }, 50);
+});
+
+function setupScroll() {
+    var clips = [
+        exportRoot.coverStart,
+        exportRoot.part1,
+        exportRoot.part2,
+        exportRoot.part3,
+        exportRoot.part4
+    ];
+
+    var originalY = clips.map(function (clip) { return clip.y; });
+
+    // --- fill these in with your document's real measurements ---
+    var stageHeight = 1200;      // Modify > Document > Height
+    var contentHeight = 8500;    // combined H of all 5 parts selected together
+
+    var scrollSpeed = 1;
+
+    var minScroll = 0;
+    var maxScroll = Math.max(0, contentHeight - stageHeight);
+
+    var targetScroll = 0;
+    var currentScroll = 0;
+
+    var easing = 0.08;
+
+    // --- introText parallax (X axis) ---
+    var startX = -100;    // off-screen starting X
+    var endX = 450;          // <-- fill in: introText's real resting X position
+    var revealStart = 500;   // <-- fill in: currentScroll value where reveal begins
+    var revealEnd = 900;     // <-- fill in: currentScroll value where fully revealed
+
+    exportRoot.part1.introText.x = startX;
+    exportRoot.part1.introText.alpha = 0;
+
+	var fwooshStartX = 100;     // starts off-screen left
+	var fwooshEndX = 800;       // ends off-screen right (adjust to your canvas width)
+	var fwooshRevealStart = 900;   // <-- fill in: currentScroll where it begins entering
+	var fwooshRevealEnd = 1500;     // <-- fill in: currentScroll where it's fully exited
+
+	exportRoot.part1.Fwoosh.x = fwooshStartX;
+	exportRoot.part1.Fwoosh.alpha = 0;
+
+	var fwooshSound = new Audio("Fwoosh.wav");
+	var fwooshSoundPlayed = false;
+
+	var hahaSound = new Audio("Haha.wav");
+	hahaSound.loop = true;
+	hahaSound.volume = 1.0;
+	var hahaSoundPlaying = false;
+
+	var hahaSoundStart = 5400;  // <-- fill in: currentScroll value where it should start
+	var hahaSoundEnd = 6000;    // <-- fill in: currentScroll value where it should stop
+
+    // --- BossCut parallax (Y axis) ---
+    var bossCutStartY = 1250;   // off-screen starting Y
+    var bossCutEndY = 1000;        // <-- fill in: BossCut's real resting Y position
+    var bossCutRevealStart = 6200; // <-- fill in: currentScroll value where reveal begins
+    var bossCutRevealEnd = 6600;   // <-- fill in: currentScroll value where fully revealed
+
+    exportRoot.part4.BossCut.y = bossCutStartY;
+    exportRoot.part4.BossCut.alpha = 0;
+
+	// --- GloveCut (slides from left) ---
+	var gloveCutStartX = -400;
+	var gloveCutEndX = 450;        // <-- fill in: GloveCut's real resting X inside part4
+	var gloveCutRevealStart = 6925; // <-- fill in: currentScroll trigger start
+	var gloveCutRevealEnd = 7200;   // <-- fill in: currentScroll trigger end
+	exportRoot.part4.GloveCut.x = gloveCutStartX;
+	exportRoot.part4.GloveCut.alpha = 0;
+
+	// --- FaceCut1 (slides from right) ---
+	var faceCut1StartX = 1200;
+	var faceCut1EndX = 450;
+	var faceCut1RevealStart = 6950;
+	var faceCut1RevealEnd = 7225;
+	exportRoot.part4.FaceCut1.x = faceCut1StartX;
+	exportRoot.part4.FaceCut1.alpha = 0;
+
+	// --- FaceCut2 (slides from left) ---
+	var faceCut2StartX = -400;
+	var faceCut2EndX = 450;
+	var faceCut2RevealStart = 6975;
+	var faceCut2RevealEnd = 7250;
+	exportRoot.part4.FaceCut2.x = faceCut2StartX;
+	exportRoot.part4.FaceCut2.alpha = 0;
+
+	// --- FaceCut3 (slides from right) ---
+	var faceCut3StartX = 1200;
+	var faceCut3EndX = 450;
+	var faceCut3RevealStart = 7000;
+	var faceCut3RevealEnd = 7275;
+	exportRoot.part4.FaceCut3.x = faceCut3StartX;
+	exportRoot.part4.FaceCut3.alpha = 0;
+
+	// --- FaceCut4 (slides from left) ---
+	var faceCut4StartX = -400;
+	var faceCut4EndX = 450;
+	var faceCut4RevealStart = 7025;
+	var faceCut4RevealEnd = 7300;
+	exportRoot.part4.FaceCut4.x = faceCut4StartX;
+	exportRoot.part4.FaceCut4.alpha = 0;
+
+	// --- FaceCut5 (slides from right) ---
+	var faceCut5StartX = 1200;
+	var faceCut5EndX = 450;
+	var faceCut5RevealStart = 7050;
+	var faceCut5RevealEnd = 7300;
+	exportRoot.part4.FaceCut5.x = faceCut5StartX;
+	exportRoot.part4.FaceCut5.alpha = 0;
+
+    var canvasEl = document.getElementById("canvas");
+
+    canvasEl.addEventListener("wheel", function (evt) {
+        evt.preventDefault();
+        targetScroll += evt.deltaY * scrollSpeed;
+        if (targetScroll < minScroll) targetScroll = minScroll;
+        if (targetScroll > maxScroll) targetScroll = maxScroll;
+    });
+
+    function update() {
+        currentScroll += (targetScroll - currentScroll) * easing;
+
+        clips.forEach(function (clip, i) {
+            clip.y = originalY[i] - currentScroll;
+        });
+
+        // introText reveal
+        var text = exportRoot.part1.introText;
+        var progress = (currentScroll - revealStart) / (revealEnd - revealStart);
+        progress = Math.max(0, Math.min(1, progress));
+        text.x = startX + (endX - startX) * progress;
+        text.alpha = progress;
+
+		var fwoosh = exportRoot.part1.Fwoosh;
+        var fwooshProgress = (currentScroll - fwooshRevealStart) / (fwooshRevealEnd - fwooshRevealStart);
+        fwooshProgress = Math.max(0, Math.min(1, fwooshProgress));
+
+        // position: moves steadily across the full range
+        fwoosh.x = fwooshStartX + (fwooshEndX - fwooshStartX) * fwooshProgress;
+
+        // alpha: fades in for the first 20%, holds, fades out for the last 20%
+        var fadeInEnd = 0.2;
+        var fadeOutStart = 0.8;
+
+        if (fwooshProgress < fadeInEnd) {
+            fwoosh.alpha = fwooshProgress / fadeInEnd;
+        } else if (fwooshProgress > fadeOutStart) {
+            fwoosh.alpha = 1 - (fwooshProgress - fadeOutStart) / (1 - fadeOutStart);
+        } else {
+            fwoosh.alpha = 1;
+        }
+
+		if (fwooshProgress > 0 && !fwooshSoundPlayed) {
+            fwooshSound.play();
+            fwooshSoundPlayed = true;
+        }
+        // reset so it can play again if they scroll back up and re-enter
+        if (fwooshProgress <= 0 && fwooshSoundPlayed) {
+            fwooshSoundPlayed = false;
+        }
+
+		if (currentScroll >= hahaSoundStart && currentScroll <= hahaSoundEnd) {
+            if (!hahaSoundPlaying) {
+                hahaSound.play().catch(function(err) {
+                    console.log("Haha sound blocked:", err);
+                });
+                hahaSoundPlaying = true;
+            }
+        } else {
+            if (hahaSoundPlaying) {
+                hahaSound.pause();
+                hahaSound.currentTime = 0;
+                hahaSoundPlaying = false;
+            }
+        }
+
+        // BossCut reveal
+        var bossCut = exportRoot.part4.BossCut;
+        var bossCutProgress = (currentScroll - bossCutRevealStart) / (bossCutRevealEnd - bossCutRevealStart);
+        bossCutProgress = Math.max(0, Math.min(1, bossCutProgress));
+        bossCut.y = bossCutStartY + (bossCutEndY - bossCutStartY) * bossCutProgress;
+        bossCut.alpha = bossCutProgress;
+
+        // GloveCut
+        var gloveCut = exportRoot.part4.GloveCut;
+        var gloveCutProgress = (currentScroll - gloveCutRevealStart) / (gloveCutRevealEnd - gloveCutRevealStart);
+        gloveCutProgress = Math.max(0, Math.min(1, gloveCutProgress));
+        gloveCut.x = gloveCutStartX + (gloveCutEndX - gloveCutStartX) * gloveCutProgress;
+        gloveCut.alpha = gloveCutProgress;
+
+        // FaceCut1
+        var faceCut1 = exportRoot.part4.FaceCut1;
+        var faceCut1Progress = (currentScroll - faceCut1RevealStart) / (faceCut1RevealEnd - faceCut1RevealStart);
+        faceCut1Progress = Math.max(0, Math.min(1, faceCut1Progress));
+        faceCut1.x = faceCut1StartX + (faceCut1EndX - faceCut1StartX) * faceCut1Progress;
+        faceCut1.alpha = faceCut1Progress;
+
+        // FaceCut2
+        var faceCut2 = exportRoot.part4.FaceCut2;
+        var faceCut2Progress = (currentScroll - faceCut2RevealStart) / (faceCut2RevealEnd - faceCut2RevealStart);
+        faceCut2Progress = Math.max(0, Math.min(1, faceCut2Progress));
+        faceCut2.x = faceCut2StartX + (faceCut2EndX - faceCut2StartX) * faceCut2Progress;
+        faceCut2.alpha = faceCut2Progress;
+
+        // FaceCut3
+        var faceCut3 = exportRoot.part4.FaceCut3;
+        var faceCut3Progress = (currentScroll - faceCut3RevealStart) / (faceCut3RevealEnd - faceCut3RevealStart);
+        faceCut3Progress = Math.max(0, Math.min(1, faceCut3Progress));
+        faceCut3.x = faceCut3StartX + (faceCut3EndX - faceCut3StartX) * faceCut3Progress;
+        faceCut3.alpha = faceCut3Progress;
+
+        // FaceCut4
+        var faceCut4 = exportRoot.part4.FaceCut4;
+        var faceCut4Progress = (currentScroll - faceCut4RevealStart) / (faceCut4RevealEnd - faceCut4RevealStart);
+        faceCut4Progress = Math.max(0, Math.min(1, faceCut4Progress));
+        faceCut4.x = faceCut4StartX + (faceCut4EndX - faceCut4StartX) * faceCut4Progress;
+        faceCut4.alpha = faceCut4Progress;
+
+        // FaceCut5
+        var faceCut5 = exportRoot.part4.FaceCut5;
+        var faceCut5Progress = (currentScroll - faceCut5RevealStart) / (faceCut5RevealEnd - faceCut5RevealStart);
+        faceCut5Progress = Math.max(0, Math.min(1, faceCut5Progress));
+        faceCut5.x = faceCut5StartX + (faceCut5EndX - faceCut5StartX) * faceCut5Progress;
+        faceCut5.alpha = faceCut5Progress;
+
+        requestAnimationFrame(update);
+    }
+
+    update();
+}
+</script>
+</body>
+</html>
